@@ -1,129 +1,78 @@
-"use client";
-import { getRecommendedSongs, getlyricsData } from "@/services/dataAPI";
-import { useState } from "react";
-import React, { useEffect } from "react";
-import { useSelector } from "react-redux";
-import SongsList from "../SongsList";
-import { useDispatch } from "react-redux";
-import { setAutoAdd } from "@/redux/features/playerSlice";
+import React, { useState } from 'react';
 
-const Lyrics = ({ activeSong }) => {
-  const dispatch = useDispatch();
-  const { currentSongs, autoAdd } = useSelector((state) => state.player);
-  const [lyrics, setLyrics] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("queue");
+// Mock initial reviews data (in a real app, you'd fetch this)
+const initialReviews = [
+  {
+    id: 1,
+    author: 'Guest1220',
+    text: 'This song has an amazing beat! The production quality is top-notch.',
+    avatar: `https://i.pravatar.cc/150?u=alex`
+  },
+  {
+    id: 2,
+    author: 'Guest1221',
+    text: 'The vocals are so powerful and raw. Really connects with the listener on a deep level.',
+    avatar: `https://i.pravatar.cc/150?u=jamie`
+  },
+];
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const res = await getlyricsData(activeSong?.id);
-      setLyrics(res);
-      setLoading(false);
-    };
-    if (activeSong?.id) fetchData();
-  }, [activeSong?.id]);
+const Reviews = () => {
+  const [reviews, setReviews] = useState(initialReviews);
+  const [newReview, setNewReview] = useState('');
 
-  const handleAutoAdd = (checked) => {
-    console.log(autoAdd);
-    if (checked) {
-      dispatch(setAutoAdd(true));
-      localStorage.setItem("autoAdd", true);
-    } else {
-      dispatch(setAutoAdd(false));
-      localStorage.setItem("autoAdd", false);
+  const handleReviewSubmit = (e) => {
+    e.preventDefault();
+    if (newReview.trim()) {
+      const reviewToAdd = {
+        id: reviews.length + 1,
+        author: 'CurrentUser', // In a real app, get this from user state
+        text: newReview,
+        avatar: `https://i.pravatar.cc/150?u=currentUser`
+      };
+      // Add new reviews to the top of the list
+      setReviews([reviewToAdd, ...reviews]);
+      setNewReview('');
     }
   };
 
   return (
-    <div
-      onClick={(e) => {
-        e.stopPropagation();
-      }}
-    >
-      <div className="flex justify-center items-center w-full">
-        <button
-          onClick={() => {
-            setActiveTab("queue");
-          }}
-          className={`${
-            activeTab === "queue" ? "border-[#00e6e6] border-b-2" : ""
-          } text-white text-xl m-3 mt-20 sm:mt-0 font-medium `}
-        >
-          Queue
-        </button>
-        <button
-          onClick={() => {
-            setActiveTab("lyrics");
-          }}
-          className={`${
-            activeTab === "lyrics" ? "border-[#00e6e6] border-b-2" : ""
-          } text-white text-xl m-3 mt-20 sm:mt-0  font-medium`}
-        >
-          Lyrics
-        </button>
-      </div>
-      <div>
-        {activeTab === "lyrics" ? (
-          lyrics?.success ? (
-            <div className="text-white text-sm sm:text-base p-4 sm:p-0 mt-5 md:w-[450px] md:h-[530px] overflow-y-scroll hideScrollBar text-center">
-              {lyrics?.data?.lyrics?.split("<br>").map((line, index) => {
-                return <p key={index}>{line}</p>;
-              })}
-            </div>
-          ) : (
-            <div className="text-white text-lg p-4 sm:p-0 mt-5 md:w-[450px] md:h-[530px] overflow-y-scroll hideScrollBar text-center">
-              No Lyrics Found
-            </div>
-          )
-        ) : (
-          <div>
-            <div
-              className=" flex justify-between gap-7 mt-4"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <p className=" text-white font-medium">
-                Auto add similar songs to queue
-              </p>
+    <div className="p-6 h-full text-white overflow-y-auto">
+      <h2 className="text-2xl font-bold mb-6">Reviews</h2>
 
-              <label
-                htmlFor="autoAddButton"
-                className="relative inline-flex items-center mb-1 cursor-pointer mr-4"
-              >
-                <input
-                  onChange={(e) => {
-                    handleAutoAdd(e.target.checked);
-                  }}
-                  type="checkbox"
-                  checked={autoAdd}
-                  className="sr-only peer"
-                  name="autoAddButton"
-                  id="autoAddButton"
-                  placeholder="autoAddButton"
-                  title={autoAdd ? "on" : "off"}
-                ></input>
-                <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none ring-2  ring-gray-500 ch rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-gray-600 peer-checked:bg-[#00e6e6]"></div>
-              </label>
+      {/* Form to add a new review */}
+      <form onSubmit={handleReviewSubmit} className="mb-8">
+        <textarea
+          className="w-full p-3 bg-gray-800 rounded-lg border border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500 transition"
+          rows={3}
+          placeholder="Share your thoughts on this track..."
+          value={newReview}
+          onChange={(e) => setNewReview(e.target.value)}
+        />
+        <div className="flex justify-end mt-2">
+          <button
+            type="submit"
+            className="px-6 py-2 bg-purple-600 hover:bg-purple-700 rounded-full font-semibold transition-colors disabled:opacity-50"
+            disabled={!newReview.trim()}
+          >
+            Submit
+          </button>
+        </div>
+      </form>
+
+      {/* List of existing reviews */}
+      <div className="space-y-6">
+        {reviews.map((review) => (
+          <div key={review.id} className="flex items-start space-x-4 p-4 bg-gray-900/50 rounded-lg">
+            <img src={review.avatar} alt={review.author} className="w-12 h-12 rounded-full" />
+            <div>
+              <p className="font-bold text-lg">{review.author}</p>
+              <p className="text-gray-300">{review.text}</p>
             </div>
-            {currentSongs?.length > 0 ? (
-              <div className=" text-white p- mt- md:w-[450px] md:h-[530px] overflow-y-scroll hideScrollBar ">
-                <SongsList
-                  SongData={currentSongs}
-                  loading={false}
-                  hidePlays={true}
-                  activeSong={activeSong}
-                />
-              </div>
-            ) : (
-              <div className="text-white text-lg p-4 sm:p-0 mt-5 md:w-[450px] md:h-[500px] overflow-y-scroll hideScrollBar text-center">
-                No Songs
-              </div>
-            )}
           </div>
-        )}
+        ))}
       </div>
     </div>
   );
 };
 
-export default Lyrics;
+export default Reviews;
