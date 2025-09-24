@@ -1,35 +1,22 @@
 import React, { useState } from 'react';
 
-// Mock initial reviews data (in a real app, you'd fetch this)
-const initialReviews = [
-  {
-    id: 1,
-    author: 'Guest1220',
-    text: 'This song has an amazing beat! The production quality is top-notch.',
-    avatar: `https://i.pravatar.cc/150?u=alex`
-  },
-  {
-    id: 2,
-    author: 'Guest1221',
-    text: 'The vocals are so powerful and raw. Really connects with the listener on a deep level.',
-    avatar: `https://i.pravatar.cc/150?u=jamie`
-  },
-];
-
 const Reviews = () => {
-  const [reviews, setReviews] = useState(initialReviews);
+  // The reviews state now starts as an empty array.
+  const [reviews, setReviews] = useState([]);
   const [newReview, setNewReview] = useState('');
 
   const handleReviewSubmit = (e) => {
     e.preventDefault();
     if (newReview.trim()) {
       const reviewToAdd = {
-        id: reviews.length + 1,
-        author: 'CurrentUser', // In a real app, get this from user state
+        // Use a more reliable unique ID for new items
+        id: Date.now(),
+        author: 'CurrentUser', // In a real app, this would come from user authentication
         text: newReview,
-        avatar: `https://i.pravatar.cc/150?u=currentUser`
+        // Replaced the generated avatar with a standard default profile picture
+        avatar: 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_960_720.png'
       };
-      // Add new reviews to the top of the list
+      // Add the new review to the top of the list
       setReviews([reviewToAdd, ...reviews]);
       setNewReview('');
     }
@@ -59,20 +46,28 @@ const Reviews = () => {
         </div>
       </form>
 
-      {/* List of existing reviews */}
+      {/* List of reviews, with a message for when it's empty */}
       <div className="space-y-6">
-        {reviews.map((review) => (
-          <div key={review.id} className="flex items-start space-x-4 p-4 bg-gray-900/50 rounded-lg">
-            <img src={review.avatar} alt={review.author} className="w-12 h-12 rounded-full" />
-            <div>
-              <p className="font-bold text-lg">{review.author}</p>
-              <p className="text-gray-300">{review.text}</p>
+        {reviews.length > 0 ? (
+          reviews.map((review) => (
+            <div key={review.id} className="flex items-start space-x-4 p-4 bg-gray-900/50 rounded-lg">
+              <img src={review.avatar} alt={review.author} className="w-12 h-12 rounded-full" />
+              <div>
+                <p className="font-bold text-lg">{review.author}</p>
+                <p className="text-gray-300">{review.text}</p>
+              </div>
             </div>
+          ))
+        ) : (
+          <div className="text-center text-gray-500 py-10">
+            <p>No reviews yet.</p>
+            <p>Be the first to share your thoughts!</p>
           </div>
-        ))}
+        )}
       </div>
     </div>
   );
 };
 
 export default Reviews;
+

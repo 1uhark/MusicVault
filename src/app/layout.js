@@ -21,7 +21,7 @@ export const metadata = {
   description: "Music streaming app",
   image:
     "https://res.cloudinary.com/dbr73rpz9/image/upload/v1690380865/images/logo-color_noktgr.png",
-  url: "https://musicvault.vercel.app",
+  url: "https://music-vault-azure.vercel.app",
   type: "website",
   icons: [{ rel: "icon", url: Favicon.src }],
   site_name: "MusicVault",

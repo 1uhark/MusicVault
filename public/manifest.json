@@ -4,9 +4,9 @@
     "display": "standalone",
     "scope": "/",
     "start_url": "/",
-    "name": "Hayasaka",
+    "name": "MusicVault",
     "description": "Music streaming and downloading platform.",
-    "short_name": "Hayasaka",
+    "short_name": "MusicVault",
     "icons": [
         {
             "src": "/icon-192x192.png",
